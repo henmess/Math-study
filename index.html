@@ -206,9 +206,8 @@ const GEN={
 times(){const tb=Q&&Q.mode==='times'?Q.tb:0,hard=Object.keys(st.tw).filter(k=>st.tw[k]>0&&(!tb||k.split('x').includes(String(tb))));let a,b;
  if(hard.length&&Math.random()<.35)[a,b]=pick(hard).split('x').map(Number); // facts that went wrong come back more often
  else{a=tb||pick([2,3,4,5,6,6,7,7,8,8,9,9,10]);b=ri(2,10)}
- if(Math.random()<.5)[a,b]=[b,a];const c=a*b,t=Math.random(),fact=Math.min(a,b)+'x'+Math.max(a,b),sol=L(`${a} × ${b} = ${c}`);
- if(t<.75)return{fact,k:L(`${a} × ${b}`),p:`<h3>כמה זה?</h3>${big(`${a} × ${b} =`)}`,num:c,c:String(c),hint:tip(a,b),sol};
- return{fact,k:L(`__ × ${b} = ${c}`),p:`<h3>איזה מספר חסר?</h3>${big(`<span style="color:var(--blue)">▢</span> × ${b} = ${c}`)}`,num:a,c:String(a),hint:`סופרים בקפיצות של ${b} עד ${c}. כמה קפיצות עשיתם?`,sol}},
+ if(Math.random()<.5)[a,b]=[b,a];const c=a*b,fact=Math.min(a,b)+'x'+Math.max(a,b),sol=L(`${a} × ${b} = ${c}`);
+ return{fact,k:L(`${a} × ${b}`),p:`<h3>כמה זה?</h3>${big(`${a} × ${b} =`)}`,num:c,c:String(c),hint:tip(a,b),sol}},
 addsub(){let a,b;const add=Math.random()<.5;
  if(add)do{a=ri(10000,699999);b=Math.random()<.5?ri(1000,9999):ri(10000,250000)}while(a+b>999999||carries(a,b)<2);
  else do{a=ri(20000,600000);if(Math.random()<.35)a=Math.round(a/100)*100;b=Math.random()<.5?ri(1000,9999):ri(10000,a)}while(a-b<1000||carries(a-b,b)<2);
