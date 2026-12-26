@@ -123,6 +123,8 @@ input.bad{border-color:var(--coral)!important;background:light-dark(#ffe9e9,#4a2
 .trow{grid-template-columns:11em minmax(0,1fr) 3.5em 4.5em}
 .lrow{grid-template-columns:7em 9em minmax(0,1.4fr) minmax(0,1fr)}
 @media(max-width:620px){.trow{grid-template-columns:minmax(0,1fr) 3.2em 4.6em}.lrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.colm{font-size:25px}}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tabs .opt{font-size:24px;font-weight:800}.tabs small{display:block;font-size:13px;letter-spacing:1px}
+.full{margin-top:14px}.full summary{cursor:pointer;font-weight:700;padding:10px 0}.full table{direction:ltr;width:100%;max-width:560px;margin:auto;border-collapse:collapse;table-layout:fixed;font-size:15px;text-align:center}.full td,.full th{border:1px solid var(--line);padding:6px 0}.full th{background:var(--blue);color:#fff}
 </style>
 </head>
 <body>
@@ -143,7 +145,7 @@ const pick=a=>a[ri(0,a.length-1)];
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
 const f=n=>Number(n).toLocaleString('en-US');
 // unicode isolates keep exercises left-to-right (and Hebrew right-to-left) in html, logs and messages alike
-const L=s=>'\u2066'+s+'\u2069',R=s=>'\u2067'+s+'\u2069';
+const L=s=>'\u2066'+(s.length<26?s.replace(/ /g,'\u00a0'):s)+'\u2069',R=s=>'\u2067'+s+'\u2069';
 const pct=(a,b)=>b?Math.round(a/b*100):0;
 const AB=['א','ב','ג','ד'];
 // "0.5", "½" and "חצי" are the same answer; commas and spaces inside numbers are ignored
@@ -151,6 +153,7 @@ const num=v=>{v=String(v||'').replace(/[\u2066-\u2069\u200e\u200f\s]/g,'');if(/^
 
 /* ---------- stages ---------- */
 const MODS={
+times:['✖️','לוח הכפל','כל הכפולות, או כפולה אחת שבוחרים'],
 addsub:['➕','חיבור וחיסור במאונך','מספרים גדולים, עם המרה ופריטה'],
 missing:['❓','המספר החסר','מוצאים את המספר שמשלים את התרגיל'],
 muldiv:['✖️','כפל וחילוק באפסים','כפול 10, 100, 1,000 וחילוק מספרים עגולים'],
@@ -165,12 +168,13 @@ tri:['🔺','משולשים','שמות לפי צלעות ולפי זוויות']
 mix:['💪','חיזוק','שאלות מהנושאים שהכי צריך לתרגל'],
 exam:['🏆','מבחן לדוגמה','16 שאלות מכל הנושאים, כמו במבחן'],
 parent:['👪','אזור הורים','התראות לטלפון, תוצאות ומה צריך חיזוק']};
-const SECS=[['חישובים','#1f4fd1',['addsub','missing','muldiv','compare']],['הכרת המספרים','#7a3cf0',['line','place']],['שאלות מילוליות','#0b7f92',['word','buy']],['מדידה ונתונים','#c4500a',['units','diag']],['גאומטריה','#c92a77',['tri']],['לסיום','#8a6400',['mix','exam']],['להורים','#4a5470',['parent']]];
-const PATH=['addsub','missing','muldiv','compare','line','place','word','buy','units','diag','tri'];
+const SECS=[['מתחילים כאן','#137a47',['times']],['חישובים','#1f4fd1',['addsub','missing','muldiv','compare']],['הכרת המספרים','#7a3cf0',['line','place']],['שאלות מילוליות','#0b7f92',['word','buy']],['מדידה ונתונים','#c4500a',['units','diag']],['גאומטריה','#c92a77',['tri']],['לסיום','#8a6400',['mix','exam']],['להורים','#4a5470',['parent']]];
+const PATH=['times','addsub','missing','muldiv','compare','line','place','word','buy','units','diag','tri'];
 const name=id=>(MODS[id]||['',id])[1];
 
 /* ---------- short explanations ---------- */
 const LEARN={
+times:['לא זוכרים? מגיעים לתשובה מתרגיל קל שכן זוכרים.',[`אפשר להחליף סדר: ${L('3 × 8')} זה כמו ${L('8 × 3')}.`,`<b>כפול 4:</b> מכפילים ב־2, ועוד פעם ב־2.`,`<b>כפול 5:</b> חצי מכפול 10.`,`<b>כפול 9:</b> כפול 10, פחות פעם אחת.`,`<b>בחילוק</b> שואלים: איזה מספר כופלים כדי להגיע לתוצאה?`],`${L('9 × 6')} ← ${L('10 × 6 = 60')}, ${L('60 − 6 = 54')}<br>${L('42 : 6')} ← ${L('7 × 6 = 42')}, ולכן התשובה 7`],
 addsub:['כותבים ספרה מתחת לספרה: אחדות מתחת לאחדות, עשרות מתחת לעשרות.',['מתחילים תמיד מהאחדות, מימין לשמאל.','<b>בחיבור:</b> אם יצא 10 או יותר, כותבים את האחדות ומעבירים 1 לטור הבא.','<b>בחיסור:</b> אם הספרה למעלה קטנה יותר, פורטים 1 מהטור שמשמאל ומקבלים עוד 10.','<b>בודקים:</b> בחיסור מחברים את התוצאה למספר שהורדנו, וצריך לחזור למספר הראשון.'],`${L('5,204 − 1,130 = 4,074')}<br>בדיקה: ${L('4,074 + 1,130 = 5,204')} ✓`],
 missing:['משתמשים בפעולה ההפוכה כדי לגלות את המספר החסר.',[`${L('__ + 400 = 1,000')} ← מחסרים: ${L('1,000 − 400')}`,`${L('__ − 555 = 555')} ← מחברים: ${L('555 + 555')}`,`${L('__ : 3 = 80')} ← כופלים: ${L('80 × 3')}`,`${L('900 − __ = 200')} ← מחסרים: ${L('900 − 200')}`],'בסוף מציבים את המספר בתרגיל ובודקים שהוא נכון.'],
 muldiv:['פותרים קודם בלי האפסים, ואז מטפלים בהם.',['כפול 10 – מוסיפים אפס אחד. כפול 100 – שני אפסים. כפול 1,000 – שלושה.','חלקי 10 – מורידים אפס אחד. חלקי 100 – שני אפסים.','כשמחלקים בעשרות, מורידים אפס אחד <b>משני המספרים</b>.'],`${L('45 × 100 = 4,500')}<br>${L('24,000 : 6')} ← ${L('24 : 6 = 4')}, ועוד שלושה אפסים: ${L('4,000')}<br>${L('4,800 : 40')} ← ${L('480 : 4 = 120')}`],
@@ -194,7 +198,18 @@ const cmPart=c=>c%100?(c<100?`${c} ס״מ`:`${Math.floor(c/100)} מטר ו־${c%
 const cmpHtml=(a,b)=>`<div class="cmp"><span class="sd">${a}</span><span class="box">?</span><span class="sd">${b}</span></div>`;
 const signOpts=s=>['>','=','<'].map(x=>O(L(x),x===s));
 
+// how to reach a × b from an easier fact
+const tip=(a,b)=>{if([10,9,5,4,2].indexOf(a)>=0&&(b!==10)&&(a===10||b!==9))[a,b]=[b,a]; // b is now the easy factor, if there is one
+ if(b===10)return`כפול 10 – מוסיפים אפס ל־${a}`;if(b===9)return`${L(`${a} × 10 = ${a*10}`)}, ופחות ${a}`;if(b===5)return`${L(`${a} × 10 = ${a*10}`)}, ואז חצי`;if(b===4)return`${L(`${a} × 2 = ${a*2}`)}, ואז שוב כפול 2`;if(b===2)return L(`${a} + ${a}`);
+ return`${L(`${a} × ${b-1} = ${a*(b-1)}`)}, ועוד ${a}`};
 const GEN={
+times(){const tb=Q&&Q.mode==='times'?Q.tb:0,hard=Object.keys(st.tw).filter(k=>st.tw[k]>0&&(!tb||k.split('x').includes(String(tb))));let a,b;
+ if(hard.length&&Math.random()<.35)[a,b]=pick(hard).split('x').map(Number); // facts that went wrong come back more often
+ else{a=tb||pick([2,3,4,5,6,6,7,7,8,8,9,9,10]);b=ri(2,10)}
+ if(Math.random()<.5)[a,b]=[b,a];const c=a*b,t=Math.random(),fact=Math.min(a,b)+'x'+Math.max(a,b),sol=L(`${a} × ${b} = ${c}`);
+ if(t<.6)return{fact,k:L(`${a} × ${b}`),p:`<h3>כמה זה?</h3>${big(`${a} × ${b} =`)}`,num:c,c:String(c),hint:tip(a,b),sol};
+ if(t<.8)return{fact,k:L(`__ × ${b} = ${c}`),p:`<h3>איזה מספר חסר?</h3>${big(`<span style="color:var(--blue)">▢</span> × ${b} = ${c}`)}`,num:a,c:String(a),hint:`סופרים בקפיצות של ${b} עד ${c}. כמה קפיצות עשיתם?`,sol};
+ return{fact,k:L(`${c} : ${b}`),p:`<h3>כמה זה?</h3>${big(`${c} : ${b} =`)}`,num:a,c:String(a),hint:`איזה מספר כפול ${b} שווה ${c}?`,sol:`${sol}, ולכן ${L(`${c} : ${b} = ${a}`)}`}},
 addsub(){let a,b;const add=Math.random()<.5;
  if(add)do{a=ri(10000,699999);b=Math.random()<.5?ri(1000,9999):ri(10000,250000)}while(a+b>999999||carries(a,b)<2);
  else do{a=ri(20000,600000);if(Math.random()<.35)a=Math.round(a/100)*100;b=Math.random()<.5?ri(1000,9999):ri(10000,a)}while(a-b<1000||carries(a-b,b)<2);
@@ -314,7 +329,7 @@ const EXAM=['addsub','addsub','missing','missing','word','word','muldiv','muldiv
 
 /* ---------- state ---------- */
 const KEY='math4-v1',URL_APP='https://henmess.github.io/Math-study/';
-let st={stars:0,best:{},log:[],ses:[],cnt:0,nt:{t:'',on:false,last:0,rep:0,q:[]},pt:''};
+let st={stars:0,best:{},log:[],ses:[],cnt:0,tb:{},tw:{},nt:{t:'',on:false,last:0,rep:0,q:[]},pt:''};
 try{Object.assign(st,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const save=()=>{persist();$('stars').textContent='⭐ '+f(st.stars)+' נקודות'};
@@ -349,7 +364,7 @@ function notify(title,body){if(!st.nt.on||!st.nt.t)return;st.nt.q.push({title,bo
 const touch=()=>{st.nt.last=Date.now();persist()};
 const enter=()=>{if(Date.now()-st.nt.last>20*6e4)notify('🧮 הילד נכנס לתרגל חשבון',summary());touch()};
 function leave(){touch();const n=st.cnt-st.nt.rep;if(n<1)return;st.nt.rep=st.cnt;
- notify('👋 הילד יצא מהאפליקציה',(Q&&Q.i<Q.n&&Q.live?`⏸️ הפסיק באמצע: ${name(Q.mode)}, אחרי ${Q.i} מתוך ${Q.n} שאלות (${Q.ok} נכונות)\n`:'')+summary())}
+ notify('👋 הילד יצא מהאפליקציה',(Q&&Q.i<Q.n&&Q.live?`⏸️ הפסיק באמצע: ${qName()}, אחרי ${Q.i} מתוך ${Q.n} שאלות (${Q.ok} נכונות)\n`:'')+summary())}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')leave();else{enter();flush()}});
 window.addEventListener('online',flush);
 const childLink=()=>URL_APP+'#notify='+st.pt;
@@ -360,8 +375,9 @@ function readLink(){const m=/^#notify=(math4-[a-z0-9]{8,20})$/.exec(location.has
 let Q=null,cur=null;
 const recent=id=>st.log.filter(e=>e.m===id).slice(-20);
 const weak=()=>{const s=id=>{const l=recent(id);return l.length<5?.5:l.filter(e=>e.ok).length/l.length};return[...PATH].sort((a,b)=>s(a)-s(b)).slice(0,4)};
-function startQuiz(mode){let plan=null;if(mode==='exam')plan=EXAM;if(mode==='mix'){const w=weak();plan=shuffle([...w,...w,w[0],w[1]])}
- Q={mode,i:0,n:plan?plan.length:10,ok:0,pts:0,used:new Set(),plan,by:{},live:true};nextQ()}
+const qName=()=>name(Q.mode)+(Q.tb?` – כפולות ${Q.tb}`:'');
+function startQuiz(mode,tb=0){let plan=null;if(mode==='exam')plan=EXAM;if(mode==='mix'){const w=weak();plan=shuffle([...w,...w,w[0],w[1]])}
+ Q={mode,tb,i:0,n:plan?plan.length:10,ok:0,pts:0,used:new Set(),plan,by:{},live:true};nextQ()}
 const SUB=()=>Q.plan?Q.plan[Q.i]:Q.mode;
 function nextQ(){if(Q.i>=Q.n)return results();const id=SUB();let q,t=0;do{q=GEN[id]()}while(Q.used.has(q.k)&&++t<20);Q.used.add(q.k);
  cur={...q,id,done:false,tries:0,help:false};const ex=Q.mode==='exam';
@@ -384,6 +400,7 @@ function area(q){
  return`<form class="typer" id="tform" autocomplete="off"><input id="ans" inputmode="numeric" aria-label="התשובה שלכם">${q.unit?`<span class="unit">${q.unit}</span>`:''}<button class="main-btn" style="margin:0">בדיקה</button></form>`}
 function finish(ok,said){cur.done=true;const id=cur.id,ex=Q.mode==='exam',pts=ok?(cur.tries||cur.help?1:2):0;
  st.log.push({t:Date.now(),m:id,x:ex?1:0,k:cur.k,ok:ok?1:0,a:said,c:cur.c,tr:cur.tries+1,h:cur.help?1:0});st.log=st.log.slice(-2000);st.cnt++;
+ if(cur.fact)st.tw[cur.fact]=Math.max(0,(st.tw[cur.fact]||0)+(pts===2?-1:1));
  const b=Q.by[id]=Q.by[id]||[0,0];b[1]++;if(ok){b[0]++;Q.ok++;Q.pts+=pts;yay()}else nope();Q.i++;touch();
  document.querySelectorAll('#area input,#area button').forEach(x=>x.disabled=true);
  const fb=$('fb');fb.className='fb '+(ok?'ok':'no');fb.innerHTML=`<div style="font-size:24px;font-weight:800">${ok?'⭐ '+pick(PRAISE):'לא נורא! 💪'}</div>${ok?`<div class="pts">+${pts} נקודות</div>`:`<div>התשובה הנכונה: <b>${esc(cur.c)}</b></div>`}<div class="sol">${cur.sol}</div><button class="main-btn" id="next">${Q.i>=Q.n?'לתוצאות 🏁':'הבא ←'}</button>`;
@@ -400,19 +417,24 @@ function check(){if(!cur||cur.done||cur.opts)return;let ok,said,bad=[],inp=[];
  inp.forEach(x=>{x.classList.toggle('bad',bad.includes(x));x.classList.toggle('good',!bad.includes(x)&&x.value!=='')});
  if(!ok&&!cur.tries&&Q.mode!=='exam'){cur.first=said;cur.tries=1;nope();tell(cur.col||cur.fields?'כמעט! תקנו את המשבצות האדומות ונסו שוב 🙂':'כמעט! נסו שוב 🙂 (אפשר ללחוץ על רמז)');if(!cur.col&&!cur.fields)$('ans').select();return}
  finish(ok,cur.first&&!ok?cur.first+' ← '+said:said)}
-function results(){Q.live=false;const r=Q.ok/Q.n,s=r>=.9?3:r>=.7?2:r>=.4?1:0,before=stageNow();st.best[Q.mode]=Math.max(st.best[Q.mode]||0,s);const up=before!==stageNow();
+function results(){Q.live=false;const r=Q.ok/Q.n,s=r>=.9?3:r>=.7?2:r>=.4?1:0,before=stageNow();if(Q.tb)st.tb[Q.tb]=Math.max(st.tb[Q.tb]||0,s);else st.best[Q.mode]=Math.max(st.best[Q.mode]||0,s);const up=before!==stageNow();
  st.ses.push({t:Date.now(),m:Q.mode,ok:Q.ok,n:Q.n});st.ses=st.ses.slice(-500);st.nt.rep=st.cnt;save();if(s>=2)burst();
  const low=Object.entries(Q.by).filter(([,b])=>b[0]<b[1]).map(([id])=>id),after=stageNow();
- notify(`${Q.mode==='exam'?'🏆':'✅'} ${name(Q.mode)}: ${Q.ok} מתוך ${Q.n}`,(up?'🎉 עלה שלב!\n':'')+(Q.plan&&low.length?`🔁 לחזק: ${low.map(name).join(', ')}\n`:'')+summary());
+ notify(`${Q.mode==='exam'?'🏆':'✅'} ${qName()}: ${Q.ok} מתוך ${Q.n}`,(up?'🎉 עלה שלב!\n':'')+(Q.plan&&low.length?`🔁 לחזק: ${low.map(name).join(', ')}\n`:'')+summary());
  app.innerHTML=`<div class="res"><div class="st">${'⭐'.repeat(s)}${'☆'.repeat(3-s)}</div><h2>${Q.ok} מתוך ${Q.n}</h2><p class="pts" style="font-size:22px">צברתם בסבב הזה +${Q.pts} נקודות · סך הכול ⭐ ${f(st.stars)}</p>
- <p style="font-size:20px">${s===3?'מושלם! אלופים! 🏆':s===2?'כל הכבוד! עוד קצת ותגיעו ל־3 כוכבים':s===1?'התחלה טובה! צריך 7 נכונות מתוך 10 כדי לעבור שלב':'לא נורא – תרגול עושה מושלם 💪'}</p>
+ <p style="font-size:20px">${s===3?'מושלם! אלופים! 🏆':s===2?'כל הכבוד! עוד קצת ותגיעו ל־3 כוכבים':s===1?Q.tb?'התחלה טובה! בואו נתרגל שוב':'התחלה טובה! צריך 7 נכונות מתוך 10 כדי לעבור שלב':'לא נורא – תרגול עושה מושלם 💪'}</p>
  ${up?`<p style="font-size:20px"><b>🎉 ${after<0?'סיימתם את כל השלבים! עכשיו מבחן לדוגמה':'עליתם לשלב '+(after+1)+': '+name(PATH[after])}</b></p>`:''}
  ${Q.plan?`<div class="topics" style="text-align:start;max-width:600px;margin:auto">${Object.entries(Q.by).map(([id,b])=>`<div class="trow"><span>${name(id)}</span><div class="tbar"><i style="width:${pct(b[0],b[1])}%;background:var(--green)"></i></div><b>${b[0]}/${b[1]}</b><small>${b[0]<b[1]?`<button class="chip" data-start="${id}">לתרגל</button>`:'✓'}</small></div>`).join('')}</div>`:''}
- <div class="row"><button class="main-btn" data-start="${Q.mode}">🔁 עוד סיבוב</button>${!Q.plan&&isDone(Q.mode)?`<button class="main-btn" style="background:var(--blue);box-shadow:0 4px 0 #0f2f8f" data-open="${after<0?'exam':PATH[after]}">לשלב הבא ←</button>`:''}<button class="alt-btn" data-go="home">לתפריט</button></div></div>`}
+ <div class="row"><button class="main-btn" data-start="${Q.mode}" data-tb="${Q.tb}">🔁 עוד סיבוב</button>${Q.mode==='times'?'<button class="alt-btn" data-open="times">לבחירת כפולה</button>':''}${!Q.plan&&isDone(Q.mode)?`<button class="main-btn" style="background:var(--blue);box-shadow:0 4px 0 #0f2f8f" data-open="${after<0?'exam':PATH[after]}">לשלב הבא ←</button>`:''}<button class="alt-btn" data-go="home">לתפריט</button></div></div>`}
 
 /* ---------- screens ---------- */
 const learnHtml=id=>{const[a,b,c]=LEARN[id];return`<div class="learn"><b>${a}</b><ul>${b.map(x=>`<li>${x}</li>`).join('')}</ul><div class="ex"><b>דוגמה:</b> ${c}</div></div>`};
-function open(id){if(LEARN[id]&&st.best[id]==null){app.innerHTML=`<div class="bar"><button class="back" data-go="home">→ לתפריט</button><b>שלב ${PATH.indexOf(id)+1}: ${name(id)}</b></div>${learnHtml(id)}<div class="row"><button class="main-btn" data-start="${id}">מתחילים לתרגל ←</button></div>`;return}startQuiz(id)}
+function timesScreen(){app.innerHTML=`<div class="bar"><button class="back" data-go="home">→ לתפריט</button><b>שלב 1: לוח הכפל</b></div>
+ <div class="qcard"><h3>בוחרים כפולה אחת לתרגול</h3><div class="tabs">${[2,3,4,5,6,7,8,9,10].map(n=>`<button class="opt" data-start="times" data-tb="${n}" aria-label="כפולות ${n}"><span class="m">× ${n}</span><small>${st.tb[n]!=null?'⭐'.repeat(st.tb[n])+'☆'.repeat(3-st.tb[n]):'&nbsp;'}</small></button>`).join('')}</div>
+ <button class="main-btn" data-start="times">🎲 כל הכפולות מעורבב</button><p class="note">השלב עובר בסבב של כל הכפולות, עם 7 נכונות מתוך 10.</p></div>
+ <h2 class="sec"><i style="background:var(--green)"></i>איך זוכרים?</h2>${learnHtml('times')}
+ <details class="full"><summary>לוח הכפל המלא</summary><table>${[...Array(10).keys()].map(i=>`<tr>${[...Array(10).keys()].map(j=>i&&j?`<td>${(i+1)*(j+1)}</td>`:`<th>${(i+1)*(j+1)}</th>`).join('')}</tr>`).join('')}</table></details>`}
+function open(id){if(id==='times')return timesScreen();if(LEARN[id]&&st.best[id]==null){app.innerHTML=`<div class="bar"><button class="back" data-go="home">→ לתפריט</button><b>שלב ${PATH.indexOf(id)+1}: ${name(id)}</b></div>${learnHtml(id)}<div class="row"><button class="main-btn" data-start="${id}">מתחילים לתרגל ←</button></div>`;return}startQuiz(id)}
 function home(){if(Q)Q.live=false;cur=null;const s=stageNow();
  app.innerHTML=`<div class="hero"><div style="font-size:52px">🦉</div><div><b>שלום! בואו נתכונן למבחן בחשבון</b><div>${s<0?'עברתם את כל השלבים! עכשיו מבחן לדוגמה':'אתם ב'+stageText()}</div></div><button class="go" data-open="${s<0?'exam':PATH[s]}">${st.cnt?'ממשיכים':'מתחילים'} ←</button></div>
  <p style="margin:0">עוברים שלב עם 7 תשובות נכונות מתוך 10. אפשר לתרגל כל שלב, גם לא לפי הסדר.</p>
@@ -456,7 +478,7 @@ const msg=(id,ok,t)=>{const m=$(id);if(m){m.className='fb '+(ok?'ok':'no');m.inn
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset,top=()=>window.scrollTo(0,0);
  if(d.go){try{SS&&SS.cancel()}catch(x){}d.go==='home'?home():parent();return top()}
  if(d.open){open(d.open);return top()}
- if(d.start){startQuiz(d.start);return top()}
+ if(d.start){startQuiz(d.start,+d.tb||0);return top()}
  if(d.k!=null)return choose(+d.k);
  if(t.id==='next'){try{SS&&SS.cancel()}catch(x){}nextQ();return top()}
  if(d.read!=null)return read(cur.read);
@@ -469,7 +491,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(d.nton!=null){st.nt.on=true;st.nt.rep=st.cnt;persist();return parent()}
  if(d.cp){const x=d.cp==='code'?st.pt:d.cp==='link'?childLink():report(),id=d.cp==='rep'?'pmsg':'nmsg',bad=()=>msg(id,0,'לא הצלחתי להעתיק. סמנו והעתיקו ידנית:<br><span class="code" style="font-size:15px">'+esc(x)+'</span>');try{navigator.clipboard.writeText(x).then(()=>msg(id,1,'הועתק ✓'),bad)}catch(z){bad()}return}
  if(d.reset!=null)return msg('pmsg',0,'למחוק את כל ההתקדמות, הנקודות והתשובות? <div class="row"><button class="alt-btn" data-resetyes>כן, למחוק</button><button class="alt-btn" data-pr="'+PR+'">ביטול</button></div>');
- if(d.resetyes!=null){Object.assign(st,{stars:0,best:{},log:[],ses:[],cnt:0});st.nt.rep=0;save();return parent()}
+ if(d.resetyes!=null){Object.assign(st,{stars:0,best:{},log:[],ses:[],cnt:0,tb:{},tw:{}});st.nt.rep=0;save();return parent()}
 });
 document.addEventListener('submit',e=>{e.preventDefault();check()});
 // column exercise: after each digit move one box to the left
